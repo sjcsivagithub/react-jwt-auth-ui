@@ -9,9 +9,22 @@ export default function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async () => {
-    const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem("token", res.data.token);
-    navigate("/dashboard");
+    if (!email || !password) {
+      alert("Please enter email and password");
+      return;
+    }
+
+    console.log("Attempting login with:", { email, password });
+
+    try {
+      const res = await api.post("/auth/login", { email, password });
+      localStorage.setItem("token", res.data.token);
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("Login error:", err);
+      if (err.response) console.error("Server response:", err.response.status, err.response.data);
+      alert(err.response?.data?.message || err.message || "Login failed");
+    }
   };
 
 return (

@@ -24,13 +24,19 @@ router.post("/login", (req, res) => {
   if (!isMatch)
     return res.status(401).json({ message: "Invalid credentials" });
 
-  const token = jwt.sign(
-    { id: user.id, username: user.username },
-    process.env.JWT_SECRET,
-    { expiresIn: "1h" }
-  );
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    console.error('[authRoutes] JWT_SECRET is not set in environment');
+    return res.status(500).json({ message: 'Server configuration error: JWT_SECRET not set' });
+  }
 
-  res.json({ token });
+  try {
+    const token = jwt.sign({ id: user.id, username: user.username }, secret, { expiresIn: '1h' });
+    return res.json({ token });
+  } catch (err) {
+    console.error('[authRoutes] Error signing token:', err);
+    return res.status(500).json({ message: 'Server error while generating token' });
+  }
 });
 
 router.get("/profile", authMiddleware, (req, res) => {
